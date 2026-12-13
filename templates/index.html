@@ -142,16 +142,22 @@
     Need help? Contact <a href="mailto:{{ support_email }}" class="underline text-emerald-700">{{ support_email }}</a>
     or <a href="{{ support_whatsapp }}" target="_blank" class="underline text-emerald-700">WhatsApp Support</a>.
   </footer>
-  <script>
+    <script>
     const PAYSTACK_PUBLIC_KEY = "{{ paystack_public_key }}";
     const IS_DEMO_MODE = {{ 'true' if demo_mode else 'false' }};
     let currentQuizData = [];
+    let currentVideoScripts = [];
+    let aiQIndex = 0;
     let isUnlocked = false;
+    let timerInterval = null;
+    let recognition = null;
+    let isRecording = false;
 
     document.getElementById("profileForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("generateBtn");
-      btn.disabled = true; btn.textContent = "Generating...";
+      btn.disabled = true;
+      btn.textContent = "Generating...";
       const payload = {
         full_name: document.getElementById("fullName").value.trim(),
         target_role: document.getElementById("targetRole").value.trim(),
@@ -159,11 +165,23 @@
         skills: document.getElementById("skills").value.trim(),
       };
       try {
-        const res = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
         const result = await res.json();
-        if (result.status === "success") renderResults(result.data);
-      } catch (err) { alert("Error generating profile."); }
-      finally { btn.disabled = false; btn.textContent = "Generate Preview & Practice Quiz"; }
+        if (result.status === "success") {
+          renderResults(result.data);
+        } else {
+          alert("Could not generate preview. Please try again.");
+        }
+      } catch (err) {
+        alert("Network error while generating preview. Please try again.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Preview & Practice Quiz";
+      }
     });
 
     function renderResults(data) {
@@ -171,102 +189,57 @@
       const bio = data.bio || "";
       document.getElementById("bioText").textContent = bio;
       document.getElementById("bioCount").textContent = bio.length;
+
       currentVideoScripts = data.video_scripts || [];
       aiQIndex = 0;
       updateAiInterviewCard();
-      document.getElementById("videoScriptsList").innerHTML = currentVideoScripts.map((s, idx) => `
-        <div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <strong style="font-size:14px; color:#047857;">${s.question}</strong>
-            <button type="button" onclick="copyOneScript(${idx})" id="copySBtn-${idx}" style="background:#e2e8f0; color:#0f172a; font-size:11px; padding:4px 8px;">Copy</button>
+
+      const scriptsContainer = document.getElementById("videoScriptsList");
+      if (scriptsContainer) {
+        scriptsContainer.innerHTML = currentVideoScripts.map((s, idx) => `
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="font-size:14px; color:#047857;">${s.question}</strong>
+              <button type="button" onclick="copyOneScript(${idx})" id="copySBtn-${idx}" style="background:#e2e8f0; color:#0f172a; font-size:11px; padding:4px 8px;">Copy</button>
+            </div>
+            <p id="vScript-${idx}" style="font-size:15px; line-height:1.5; margin:0;">${s.answer}</p>
           </div>
-          <p id="vScript-${idx}" style="font-size:15px; line-height:1.5; margin:0;">${s.answer}</p>
-        </div>`).join("");
+        `).join("");
+      }
+
       document.getElementById("workHistoryList").innerHTML = (data.work_history || []).map(i => `<li>${i}</li>`).join("");
       document.getElementById("interviewTipsList").innerHTML = (data.interview_tips || []).map(t => `<li>${t}</li>`).join("");
+
       currentQuizData = data.quiz || [];
       document.getElementById("quizContainer").innerHTML = currentQuizData.map((q, qIdx) => `
         <div class="p-4 border rounded-lg bg-slate-50" id="q-block-${qIdx}">
           <p class="font-semibold text-sm mb-2">${qIdx + 1}. ${q.question}</p>
           <div class="space-y-1.5">
-            ${q.options.map((opt, oIdx) => `<label class="flex items-center space-x-2 text-sm cursor-pointer"><input type="radio" name="q_${qIdx}" value="${oIdx}" /><span>${opt}</span></label>`).join("")}
+            ${q.options.map((opt, oIdx) => `
+              <label class="flex items-center space-x-2 text-sm cursor-pointer">
+                <input type="radio" name="q_${qIdx}" value="${oIdx}" />
+                <span>${opt}</span>
+              </label>
+            `).join("")}
           </div>
           <p id="q-exp-${qIdx}" class="hidden mt-2 text-xs p-2 rounded"></p>
-        </div>`).join("");
+        </div>
+      `).join("");
+
       document.getElementById("quizScoreBox").classList.add("hidden");
+      document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth" });
     }
-
-    function copyBio() {
-      navigator.clipboard.writeText(document.getElementById("bioText").textContent);
-      const btn = document.getElementById("copyBtn"); btn.textContent = "Copied!";
-      setTimeout(() => (btn.textContent = "Copy Bio"), 2000);
-    }
-
-    async function handleUnlockClick() {
-          async function handleUnlockClick() {
-      const statusEl = document.getElementById("paymentStatus");
-      statusEl.classList.add("hidden");
-      if (IS_DEMO_MODE || !PAYSTACK_PUBLIC_KEY) { await verifyAndUnlock("DEMO_" + Date.now()); return; }
-      if (typeof PaystackPop === "undefined") {
-        statusEl.textContent = "Paystack is still loading or blocked by an ad-blocker. Please refresh and try again.";
-        statusEl.classList.remove("hidden");
-        return;
-      }
-      const email = document.getElementById("userEmail").value.trim() || "customer@jobjackhelper.co.za";
-      const handler = PaystackPop.setup({
-        key: PAYSTACK_PUBLIC_KEY, email: email, amount: 2000, currency: "ZAR",
-        ref: "JJH_" + Math.floor((Math.random() * 1000000000) + 1),
-        callback: function (r) { verifyAndUnlock(r.reference); },
-        onClose: function () { statusEl.textContent = "Payment cancelled."; statusEl.classList.remove("hidden"); }
-      });
-      handler.openIframe();
-    }
-    async function verifyAndUnlock(reference) {
-      const btn = document.getElementById("unlockBtn"); btn.disabled = true; btn.textContent = "Verifying...";
-      try {
-        const res = await fetch("/api/verify-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference }) });
-        const data = await res.json();
-        if (res.ok && data.status === "verified") {
-          isUnlocked = true;
-          document.getElementById("paywallOverlay").classList.add("hidden");
-          document.getElementById("protectedContent").classList.remove("locked-blur");
-        } else { throw new Error(data.detail || "Verification failed"); }
-      } catch (err) {
-        const statusEl = document.getElementById("paymentStatus"); statusEl.textContent = err.message; statusEl.classList.remove("hidden");
-        btn.disabled = false; btn.textContent = "Unlock Full Profile & Quiz — R20";
-      }
-    }
-
-    function gradeQuiz() {
-      if (!isUnlocked) return;
-      let score = 0;
-      currentQuizData.forEach((q, idx) => {
-        const sel = document.querySelector(`input[name="q_${idx}"]:checked`);
-        const exp = document.getElementById(`q-exp-${idx}`);
-        exp.classList.remove("hidden", "bg-emerald-100", "bg-red-100");
-        if (sel && parseInt(sel.value, 10) === q.answer_index) {
-          score++; exp.classList.add("bg-emerald-100"); exp.textContent = "Correct! " + q.explanation;
-        } else {
-          exp.classList.add("bg-red-100"); exp.textContent = `Incorrect. Correct answer: "${q.options[q.answer_index]}". ${q.explanation}`;
-        }
-      });
-      const box = document.getElementById("quizScoreBox");
-      box.classList.remove("hidden"); box.classList.add("bg-emerald-100");
-      box.textContent = `You scored ${score} out of ${currentQuizData.length}!`;
-    }
-
-    let currentVideoScripts = [];
-    let aiQIndex = 0;
-    let timerInterval = null;
-    let recognition = null;
-    let isRecording = false;
 
     function updateAiInterviewCard() {
       if (!currentVideoScripts.length) return;
-      document.getElementById("aiStepBadge").textContent = `Question ${aiQIndex + 1} of ${currentVideoScripts.length}`;
-      document.getElementById("aiCurrentQuestion").textContent = currentVideoScripts[aiQIndex].question;
-      document.getElementById("voiceTranscript").textContent = "Click 'Hear AI Ask Question', then click 'Record My Voice Answer' and speak...";
-      document.getElementById("voiceFeedback").textContent = "";
+      const badge = document.getElementById("aiStepBadge");
+      const qEl = document.getElementById("aiCurrentQuestion");
+      if (badge) badge.textContent = `Question ${aiQIndex + 1} of ${currentVideoScripts.length}`;
+      if (qEl) qEl.textContent = currentVideoScripts[aiQIndex].question;
+      const tr = document.getElementById("voiceTranscript");
+      const fb = document.getElementById("voiceFeedback");
+      if (tr) tr.textContent = "Click 'Hear AI Ask Question', then click 'Record My Voice Answer' and speak...";
+      if (fb) fb.textContent = "";
     }
 
     function aiAskQuestion() {
@@ -289,7 +262,7 @@
     function toggleMicAnswer() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        alert("Voice recording works best in Google Chrome or Microsoft Edge. You can still use the timer and read the scripts below!");
+        alert("Voice recording works best in Google Chrome or Microsoft Edge.");
         return;
       }
       const micBtn = document.getElementById("micBtn");
@@ -327,12 +300,11 @@
         micBtn.style.background = "#dc2626";
         resetTimer();
         const words = document.getElementById("voiceTranscript").textContent.trim().split(/\s+/).filter(Boolean).length;
-        let feedback = words >= 20
+        const feedback = words >= 20
           ? `Great length (${words} words)! Clear, confident pacing.`
           : `Recorded ${words} words. Tip: Aim for 25–55 words (about 30 seconds) for a strong JOBJACK video.`;
         document.getElementById("voiceFeedback").textContent = "AI Feedback: " + feedback;
-        const reply = new SpeechSynthesisUtterance(feedback);
-        window.speechSynthesis.speak(reply);
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(feedback));
       };
 
       recognition.start();
@@ -345,34 +317,46 @@
       timerInterval = setInterval(() => {
         timeLeft--;
         document.getElementById("timerDisplay").textContent = timeLeft;
-        if (timeLeft <= 0) { clearInterval(timerInterval); document.getElementById("timerDisplay").textContent = "Done!"; }
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          document.getElementById("timerDisplay").textContent = "Done!";
+        }
       }, 1000);
     }
+
     function resetTimer() {
       clearInterval(timerInterval);
-      document.getElementById("timerDisplay").textContent = "45";
+      const td = document.getElementById("timerDisplay");
+      if (td) td.textContent = "45";
     }
+
+    function copyBio() {
+      navigator.clipboard.writeText(document.getElementById("bioText").textContent);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy Bio"), 2000);
+    }
+
     function copyOneScript(idx) {
       navigator.clipboard.writeText(document.getElementById(`vScript-${idx}`).textContent);
-      const b = document.getElementById(`copySBtn-${idx}`); b.textContent = "Copied!";
+      const b = document.getElementById(`copySBtn-${idx}`);
+      b.textContent = "Copied!";
       setTimeout(() => (b.textContent = "Copy"), 2000);
     }
-    function copyScript() {
-      navigator.clipboard.writeText(document.getElementById("videoScriptText").textContent);
-      const btn = document.getElementById("copyScriptBtn"); btn.textContent = "Copied!";
-      setTimeout(() => (btn.textContent = "Copy Script"), 2000);
-    }
+
     function getFullText() {
       const bio = document.getElementById("bioText").textContent;
-      const script = Array.from(document.querySelectorAll("#videoScriptsList > div")).map(d => d.innerText.replace("Copy\n", "")).join("\n\n");
+      const script = currentVideoScripts.map(s => `${s.question}\n${s.answer}`).join("\n\n");
       const wh = Array.from(document.querySelectorAll("#workHistoryList li")).map(li => li.textContent).join("\n");
       const tips = Array.from(document.querySelectorAll("#interviewTipsList li")).map(li => "- " + li.textContent).join("\n");
-      return `JOBJACK BIO (250 CHARS):\n${bio}\n\nVIDEO INTERVIEW SCRIPT:\n${script}\n\nWORK HISTORY:\n${wh}\n\nVIDEO TIPS:\n${tips}`;
+      return `JOBJACK BIO (250 CHARS):\n${bio}\n\nVIDEO INTERVIEW SCRIPTS:\n${script}\n\nWORK HISTORY:\n${wh}\n\nVIDEO TIPS:\n${tips}`;
     }
+
     function copyAllProfile() {
       navigator.clipboard.writeText(getFullText());
-      alert("Full JOBJACK Bio, Script, and Work History copied to clipboard!");
+      alert("Full JOBJACK Bio, Scripts, and Work History copied!");
     }
+
     function downloadTxt() {
       const blob = new Blob([getFullText()], { type: "text/plain;charset=utf-8" });
       const a = document.createElement("a");
@@ -380,6 +364,18 @@
       a.download = "JOBJACK_Profile_Pack.txt";
       a.click();
     }
-  </script>
-</body>
-</html>
+
+    async function handleUnlockClick() {
+      const statusEl = document.getElementById("paymentStatus");
+      statusEl.classList.add("hidden");
+      if (IS_DEMO_MODE || !PAYSTACK_PUBLIC_KEY) {
+        await verifyAndUnlock("DEMO_" + Date.now());
+        return;
+      }
+      if (typeof PaystackPop === "undefined") {
+        statusEl.textContent = "Paystack checkout is loading—please wait 2 seconds and click again.";
+        statusEl.classList.remove("hidden");
+        return;
+      }
+
+
