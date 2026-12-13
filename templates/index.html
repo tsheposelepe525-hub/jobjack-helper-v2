@@ -3,185 +3,145 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script src="https://tailwindcss.com"></script>
-  <script src="https://paystack.co"></script>
+  <title>JOBJACK Helper | R20 Profile & Assessment Prep</title>
+  <script src="https://tailwindcss.com"></script>
   <script src="https://paystack.co"></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; }
     header { background: #047857; color: #fff; padding: 18px 24px; }
     main { max-width: 780px; margin: 24px auto; padding: 0 16px; }
-    section, .card-box { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    section { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
     input[type="text"], input[type="email"], textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 15px; margin-top: 4px; margin-bottom: 12px; }
     button { cursor: pointer; font-size: 15px; font-weight: 600; border: none; border-radius: 8px; padding: 12px 18px; }
     #generateBtn, #unlockBtn { background: #059669; color: #fff; }
-    #generateBtn:hover, #unlockBtn:hover { background: #047857; }
     .hidden { display: none !important; }
     .locked-blur { filter: blur(5px); pointer-events: none; user-select: none; }
     #quizContainer p { font-size: 17px !important; font-weight: 700; color: #0f172a; margin-bottom: 10px; }
     #quizContainer label { display: flex; align-items: flex-start; gap: 10px; font-size: 16px !important; padding: 8px 10px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; }
-    #quizContainer input[type="radio"] { transform: scale(1.25); margin-top: 4px; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
-  <header class="bg-emerald-700 text-white py-4 px-6 shadow">
-    <div class="max-w-3xl mx-auto flex justify-between items-center">
+<body>
+  <header>
+    <div style="max-width:780px; margin:0 auto; display:flex; justify-content:space-between; align-items:center;">
       <div>
-        <h1 class="text-xl font-bold tracking-tight">JOBJACK Helper SA</h1>
-        <p class="text-xs text-emerald-100">Stand out to recruiters & pass your assessments</p>
+        <h1 style="margin:0; font-size:22px;">JOBJACK Helper SA</h1>
+        <p style="margin:2px 0 0 0; font-size:13px; color:#d1fae5;">Stand out to recruiters & pass your assessments</p>
       </div>
       {% if demo_mode %}
-      <span class="bg-amber-400 text-slate-900 text-xs font-bold px-3 py-1 rounded-full">DEMO MODE</span>
+      <span style="background:#fbbf24; color:#0f172a; font-size:12px; font-weight:700; padding:4px 12px; border-radius:99px;">DEMO MODE</span>
       {% else %}
-      <span class="bg-emerald-900 text-emerald-100 text-xs font-semibold px-3 py-1 rounded-full">LIVE</span>
+      <span style="background:#064e3b; color:#d1fae5; font-size:12px; font-weight:700; padding:4px 12px; border-radius:99px;">LIVE</span>
       {% endif %}
     </div>
   </header>
-  <main class="max-w-3xl w-full mx-auto p-4 sm:p-6 flex-grow space-y-6">
-    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-      <h2 class="text-lg font-bold mb-1">1. Enter Your Details</h2>
-      <p class="text-sm text-slate-500 mb-4">We will generate a 250-character JOBJACK bio, video interview tips, and a practice assessment.</p>
-      <form id="profileForm" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-medium mb-1">Full Name</label>
-            <input type="text" id="fullName" required placeholder="e.g. Thabo Mokoena" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-sm font-medium mb-1">Email (for receipt)</label>
-            <input type="email" id="userEmail" required placeholder="e.g. thabo@gmail.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-sm font-medium mb-1">Job Role You Want</label>
-          <input type="text" id="targetRole" required placeholder="e.g. Retail Cashier, Merchandiser, General Worker" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium mb-1">Past Experience</label>
-          <textarea id="experience" rows="2" required placeholder="e.g. 6 months stock control and customer service" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
-        </div>
-        <div>
-          <label class="block text-sm font-medium mb-1">Your Top Skills</label>
-          <input type="text" id="skills" required placeholder="e.g. Cash handling, communication, teamwork" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <button type="submit" id="generateBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-lg">Generate Preview & Practice Quiz</button>
+  <main>
+    <section>
+      <h2 style="margin-top:0;">1. Enter Your Details</h2>
+      <form id="profileForm">
+        <label>Full Name</label>
+        <input type="text" id="fullName" required placeholder="e.g. Thabo Mokoena" />
+        <label>Email (for receipt)</label>
+        <input type="email" id="userEmail" required placeholder="e.g. thabo@gmail.com" />
+        <label>Job Role You Want</label>
+        <input type="text" id="targetRole" required placeholder="e.g. Retail Cashier, Merchandiser, General Worker" />
+        <label>Past Experience</label>
+        <textarea id="experience" rows="2" required placeholder="e.g. 6 months stock control and customer service"></textarea>
+        <label>Your Top Skills</label>
+        <input type="text" id="skills" required placeholder="e.g. Cash handling, communication, teamwork" />
+        <button type="submit" id="generateBtn" style="width:100%;">Generate Preview & Practice Quiz</button>
       </form>
     </section>
-    <section id="resultsSection" class="hidden space-y-6">
-      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-        <div class="flex justify-between items-center mb-2">
-          <h3 class="text-lg font-bold text-emerald-800">Your JOBJACK Bio (<span id="bioCount">0</span>/250 chars)</h3>
-          <button onclick="copyBio()" id="copyBtn" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded font-medium">Copy Bio</button>
-        </div>
-        <p id="bioText" class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-sm"></p>
+
+    <section id="resultsSection" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0; color:#065f46;">Your JOBJACK Bio (<span id="bioCount">0</span>/250 chars)</h3>
+        <button type="button" onclick="copyBio()" id="copyBtn" style="background:#e2e8f0; color:#0f172a; font-size:13px; padding:6px 12px;">Copy Bio</button>
       </div>
-      <div class="relative bg-white p-6 rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div id="paywallOverlay" style="background:#ecfdf5; border:2px solid #059669; border-radius:12px; padding:24px; text-align:center; margin-bottom:20px;">
-          <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full mb-2">ONE-TIME UNLOCK</span>
-          <h3 class="text-xl font-bold text-slate-900 mb-1">Unlock Full Profile & Assessment Prep</h3>
-          <p class="text-sm text-slate-600 max-w-md mb-4">Get your work history bullets, JOBJACK video interview tips, and graded practice assessment.</p>
-          <button type="button" id="unlockBtn" onclick="handleUnlockClick()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-lg shadow-md">Unlock Full Profile & Quiz — R20</button>
-          <p id="paymentStatus" class="text-xs text-red-600 mt-2 hidden"></p>
+      <p id="bioText" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1;"></p>
+
+      <div id="paywallOverlay" style="background:#ecfdf5; border:2px solid #059669; border-radius:12px; padding:24px; text-align:center; margin:20px 0;">
+        <span style="background:#d1fae5; color:#065f46; font-size:12px; font-weight:700; padding:4px 10px; border-radius:99px;">ONE-TIME UNLOCK</span>
+        <h3 style="margin:10px 0 6px 0;">Unlock Full Profile & Assessment Prep</h3>
+        <p style="font-size:14px; color:#475569; margin-bottom:16px;">Get your 3 video interview scripts, Voice AI mock interviewer, work history bullets, and graded assessment.</p>
+        <button type="button" id="unlockBtn" onclick="handleUnlockClick()">Unlock Full Profile & Quiz — R20</button>
+        <p id="paymentStatus" class="hidden" style="color:#dc2626; font-size:13px; margin-top:10px;"></p>
+      </div>
+
+      <div id="protectedContent" class="locked-blur">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+          <button type="button" onclick="copyAllProfile()" style="background:#0f172a; color:#fff; font-size:13px; padding:8px 14px;">Copy All Profile & Scripts</button>
+          <button type="button" onclick="downloadTxt()" style="background:#047857; color:#fff; font-size:13px; padding:8px 14px;">Download Profile (.txt)</button>
         </div>
-        <div id="protectedContent" class="space-y-6 locked-blur">
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
-            <button type="button" onclick="copyAllProfile()" style="background:#0f172a; color:#fff; font-size:13px; padding:8px 14px;">Copy All Profile & Script</button>
-            <button type="button" onclick="downloadTxt()" style="background:#047857; color:#fff; font-size:13px; padding:8px 14px;">Download Profile (.txt)</button>
-          </div>
-          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-              <h3 class="text-lg font-bold" style="margin:0;">JOBJACK Video Interview Studio (3 Questions)</h3>
-              <div style="display:flex; align-items:center; gap:8px; background:#ecfdf5; border:1px solid #059669; padding:6px 12px; border-radius:8px;">
-                <span style="font-weight:700; color:#047857; font-size:14px;">Practice Timer: <span id="timerDisplay">45</span>s</span>
-                <button type="button" onclick="startTimer()" style="background:#059669; color:#fff; font-size:12px; padding:4px 10px;">Start</button>
-                <button type="button" onclick="resetTimer()" style="background:#cbd5e1; color:#0f172a; font-size:12px; padding:4px 10px;">Reset</button>
-              </div>
-            </div>
 
-            <div style="background:#fffbeb; border:1px solid #f59e0b; border-radius:8px; padding:10px; font-size:13px; margin-bottom:12px;">
-              <strong>Pre-Recording Checklist:</strong> Face a window for bright lighting &bull; Quiet background &bull; Phone steady at eye level &bull; Speak clearly &amp; smile
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <h3 style="margin:0;">JOBJACK Video Interview Studio (3 Questions)</h3>
+            <div style="display:flex; align-items:center; gap:8px; background:#ecfdf5; border:1px solid #059669; padding:6px 12px; border-radius:8px;">
+              <span style="font-weight:700; color:#047857; font-size:14px;">Timer: <span id="timerDisplay">45</span>s</span>
+              <button type="button" onclick="startTimer()" style="background:#059669; color:#fff; font-size:12px; padding:4px 10px;">Start</button>
+              <button type="button" onclick="resetTimer()" style="background:#cbd5e1; color:#0f172a; font-size:12px; padding:4px 10px;">Reset</button>
             </div>
-
-            <!-- Interactive Voice AI Mock Interviewer -->
-            <div style="background:#0f172a; color:#f8fafc; border-radius:10px; padding:16px; margin-bottom:14px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                <strong style="color:#34d399; font-size:15px;">Voice AI Mock Interviewer</strong>
-                <span id="aiStepBadge" style="background:#1e293b; color:#cbd5e1; font-size:12px; padding:3px 10px; border-radius:99px;">Question 1 of 3</span>
-              </div>
-              <p id="aiCurrentQuestion" style="font-size:16px; font-weight:600; margin:0 0 12px 0; color:#fff;"></p>
-              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-                <button type="button" onclick="aiAskQuestion()" style="background:#059669; color:#fff; font-size:13px; padding:8px 12px;">1. Hear AI Ask Question</button>
-                <button type="button" id="micBtn" onclick="toggleMicAnswer()" style="background:#dc2626; color:#fff; font-size:13px; padding:8px 12px;">2. Record My Voice Answer</button>
-                <button type="button" onclick="nextAiQuestion()" style="background:#334155; color:#fff; font-size:13px; padding:8px 12px;">Next Question &rarr;</button>
-              </div>
-              <div style="background:#1e293b; border-radius:8px; padding:10px; font-size:13px;">
-                <div style="color:#94a3b8; margin-bottom:4px;">Your Spoken Answer (Live Transcript):</div>
-                <div id="voiceTranscript" style="color:#f1f5f9; min-height:24px; font-style:italic;">Click "Hear AI Ask Question", then click "Record My Voice Answer" and speak...</div>
-                <div id="voiceFeedback" style="color:#34d399; font-weight:600; margin-top:8px;"></div>
-              </div>
+          </div>
+          <div style="background:#fffbeb; border:1px solid #f59e0b; border-radius:8px; padding:10px; font-size:13px; margin-bottom:12px;">
+            <strong>Checklist:</strong> Face a window for light &bull; Quiet room &bull; Phone at eye level &bull; Smile &amp; speak clearly
+          </div>
+          <div style="background:#0f172a; color:#f8fafc; border-radius:10px; padding:16px; margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="color:#34d399; font-size:15px;">Voice AI Mock Interviewer</strong>
+              <span id="aiStepBadge" style="background:#1e293b; color:#cbd5e1; font-size:12px; padding:3px 10px; border-radius:99px;">Question 1 of 3</span>
             </div>
-
-            <div id="videoScriptsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+            <p id="aiCurrentQuestion" style="font-size:16px; font-weight:600; margin:0 0 12px 0; color:#fff;"></p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button type="button" onclick="aiAskQuestion()" style="background:#059669; color:#fff; font-size:13px; padding:8px 12px;">1. Hear AI Ask Question</button>
+              <button type="button" id="micBtn" onclick="toggleMicAnswer()" style="background:#dc2626; color:#fff; font-size:13px; padding:8px 12px;">2. Record Voice Answer</button>
+              <button type="button" onclick="nextAiQuestion()" style="background:#334155; color:#fff; font-size:13px; padding:8px 12px;">Next Question &rarr;</button>
+            </div>
+            <div style="background:#1e293b; border-radius:8px; padding:10px; font-size:13px;">
+              <div style="color:#94a3b8; margin-bottom:4px;">Your Spoken Answer:</div>
+              <div id="voiceTranscript" style="color:#f1f5f9; min-height:22px; font-style:italic;">Click "Hear AI Ask Question", then "Record Voice Answer"...</div>
+              <div id="voiceFeedback" style="color:#34d399; font-weight:600; margin-top:8px;"></div>
+            </div>
           </div>
-          <hr />
-          <div><h3 class="text-lg font-bold mb-2">Work History Bullet Points</h3><ul id="workHistoryList" class="space-y-1 text-sm"></ul></div>
-          <hr />
-          <div><h3 class="text-lg font-bold mb-2">JOBJACK Video Interview Tips</h3><ul id="interviewTipsList" class="list-disc pl-5 space-y-1 text-sm"></ul></div>
-          <hr />
-          <div>
-            <h3 class="text-lg font-bold mb-1">Practice Assessment</h3>
-            <div id="quizContainer" class="space-y-4 mt-3"></div>
-            <button type="button" onclick="gradeQuiz()" class="mt-4 bg-slate-800 text-white text-sm font-semibold py-2 px-5 rounded-lg">Grade Assessment</button>
-            <div id="quizScoreBox" class="hidden mt-4 p-3 rounded-lg font-semibold text-sm"></div>
-          </div>
+          <div id="videoScriptsList" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
+
+        <h3>Work History Bullet Points</h3>
+        <ul id="workHistoryList" style="line-height:1.6;"></ul>
+        <hr />
+        <h3>JOBJACK Video Interview Tips</h3>
+        <ul id="interviewTipsList" style="line-height:1.6;"></ul>
+        <hr />
+        <h3>Practice Assessment</h3>
+        <div id="quizContainer"></div>
+        <button type="button" onclick="gradeQuiz()" style="background:#0f172a; color:#fff; margin-top:10px;">Grade Assessment</button>
+        <div id="quizScoreBox" class="hidden" style="margin-top:12px; padding:12px; border-radius:8px; font-weight:700;"></div>
       </div>
     </section>
   </main>
-
-  <footer class="bg-slate-100 border-t py-4 px-6 text-center text-xs text-slate-500">
-    Need help? Contact <a href="mailto:{{ support_email }}" class="underline text-emerald-700">{{ support_email }}</a>
-    or <a href="{{ support_whatsapp }}" target="_blank" class="underline text-emerald-700">WhatsApp Support</a>.
+  <footer style="text-align:center; padding:16px; font-size:13px; color:#64748b;">
+    Need help? Contact <a href="mailto:{{ support_email }}">{{ support_email }}</a> or <a href="{{ support_whatsapp }}" target="_blank">WhatsApp Support</a>.
   </footer>
-    <script>
+  <script>
     const PAYSTACK_PUBLIC_KEY = "{{ paystack_public_key }}";
     const IS_DEMO_MODE = {{ 'true' if demo_mode else 'false' }};
-    let currentQuizData = [];
-    let currentVideoScripts = [];
-    let aiQIndex = 0;
-    let isUnlocked = false;
-    let timerInterval = null;
-    let recognition = null;
-    let isRecording = false;
+    let currentQuizData = [], currentVideoScripts = [], aiQIndex = 0, isUnlocked = false, timerInterval = null, recognition = null, isRecording = false;
 
     document.getElementById("profileForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("generateBtn");
-      btn.disabled = true;
-      btn.textContent = "Generating...";
+      btn.disabled = true; btn.textContent = "Generating...";
       const payload = {
         full_name: document.getElementById("fullName").value.trim(),
         target_role: document.getElementById("targetRole").value.trim(),
         experience: document.getElementById("experience").value.trim(),
-        skills: document.getElementById("skills").value.trim(),
+        skills: document.getElementById("skills").value.trim()
       };
       try {
-        const res = await fetch("/api/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
+        const res = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         const result = await res.json();
-        if (result.status === "success") {
-          renderResults(result.data);
-        } else {
-          alert("Could not generate preview. Please try again.");
-        }
-      } catch (err) {
-        alert("Network error while generating preview. Please try again.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Generate Preview & Practice Quiz";
-      }
+        if (result.status === "success") renderResults(result.data);
+      } catch (err) { alert("Error generating preview. Please try again."); }
+      finally { btn.disabled = false; btn.textContent = "Generate Preview & Practice Quiz"; }
     });
 
     function renderResults(data) {
@@ -189,193 +149,123 @@
       const bio = data.bio || "";
       document.getElementById("bioText").textContent = bio;
       document.getElementById("bioCount").textContent = bio.length;
-
       currentVideoScripts = data.video_scripts || [];
       aiQIndex = 0;
       updateAiInterviewCard();
-
-      const scriptsContainer = document.getElementById("videoScriptsList");
-      if (scriptsContainer) {
-        scriptsContainer.innerHTML = currentVideoScripts.map((s, idx) => `
-          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <strong style="font-size:14px; color:#047857;">${s.question}</strong>
-              <button type="button" onclick="copyOneScript(${idx})" id="copySBtn-${idx}" style="background:#e2e8f0; color:#0f172a; font-size:11px; padding:4px 8px;">Copy</button>
-            </div>
-            <p id="vScript-${idx}" style="font-size:15px; line-height:1.5; margin:0;">${s.answer}</p>
+      document.getElementById("videoScriptsList").innerHTML = currentVideoScripts.map((s, idx) => `
+        <div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="font-size:14px; color:#047857;">${s.question}</strong>
+            <button type="button" onclick="copyOneScript(${idx})" id="copySBtn-${idx}" style="background:#e2e8f0; color:#0f172a; font-size:11px; padding:4px 8px;">Copy</button>
           </div>
-        `).join("");
-      }
-
+          <p id="vScript-${idx}" style="font-size:15px; line-height:1.5; margin:0;">${s.answer}</p>
+        </div>`).join("");
       document.getElementById("workHistoryList").innerHTML = (data.work_history || []).map(i => `<li>${i}</li>`).join("");
       document.getElementById("interviewTipsList").innerHTML = (data.interview_tips || []).map(t => `<li>${t}</li>`).join("");
-
       currentQuizData = data.quiz || [];
       document.getElementById("quizContainer").innerHTML = currentQuizData.map((q, qIdx) => `
-        <div class="p-4 border rounded-lg bg-slate-50" id="q-block-${qIdx}">
-          <p class="font-semibold text-sm mb-2">${qIdx + 1}. ${q.question}</p>
-          <div class="space-y-1.5">
-            ${q.options.map((opt, oIdx) => `
-              <label class="flex items-center space-x-2 text-sm cursor-pointer">
-                <input type="radio" name="q_${qIdx}" value="${oIdx}" />
-                <span>${opt}</span>
-              </label>
-            `).join("")}
-          </div>
-          <p id="q-exp-${qIdx}" class="hidden mt-2 text-xs p-2 rounded"></p>
-        </div>
-      `).join("");
-
+        <div style="padding:14px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; margin-bottom:12px;">
+          <p>${qIdx + 1}. ${q.question}</p>
+          ${q.options.map((opt, oIdx) => `<label><input type="radio" name="q_${qIdx}" value="${oIdx}" /><span>${opt}</span></label>`).join("")}
+          <p id="q-exp-${qIdx}" class="hidden" style="font-size:13px; padding:8px; border-radius:6px; margin-top:6px;"></p>
+        </div>`).join("");
       document.getElementById("quizScoreBox").classList.add("hidden");
       document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth" });
     }
 
     function updateAiInterviewCard() {
       if (!currentVideoScripts.length) return;
-      const badge = document.getElementById("aiStepBadge");
-      const qEl = document.getElementById("aiCurrentQuestion");
-      if (badge) badge.textContent = `Question ${aiQIndex + 1} of ${currentVideoScripts.length}`;
-      if (qEl) qEl.textContent = currentVideoScripts[aiQIndex].question;
-      const tr = document.getElementById("voiceTranscript");
-      const fb = document.getElementById("voiceFeedback");
-      if (tr) tr.textContent = "Click 'Hear AI Ask Question', then click 'Record My Voice Answer' and speak...";
-      if (fb) fb.textContent = "";
+      document.getElementById("aiStepBadge").textContent = `Question ${aiQIndex + 1} of ${currentVideoScripts.length}`;
+      document.getElementById("aiCurrentQuestion").textContent = currentVideoScripts[aiQIndex].question;
+      document.getElementById("voiceTranscript").textContent = "Click 'Hear AI Ask Question', then 'Record Voice Answer'...";
+      document.getElementById("voiceFeedback").textContent = "";
     }
-
     function aiAskQuestion() {
       if (!currentVideoScripts.length) return;
       window.speechSynthesis.cancel();
       const qText = currentVideoScripts[aiQIndex].question.replace(/^\d+\.\s*/, "");
-      const utter = new SpeechSynthesisUtterance("Hello! Here is your interview question: " + qText);
-      utter.rate = 0.95;
-      window.speechSynthesis.speak(utter);
+      const u = new SpeechSynthesisUtterance("Hello! Here is your interview question: " + qText);
+      u.rate = 0.95; window.speechSynthesis.speak(u);
     }
-
     function nextAiQuestion() {
       if (!currentVideoScripts.length) return;
       aiQIndex = (aiQIndex + 1) % currentVideoScripts.length;
-      resetTimer();
-      updateAiInterviewCard();
-      aiAskQuestion();
+      resetTimer(); updateAiInterviewCard(); aiAskQuestion();
     }
-
     function toggleMicAnswer() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        alert("Voice recording works best in Google Chrome or Microsoft Edge.");
-        return;
-      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert("Voice recording works best in Google Chrome or Edge."); return; }
       const micBtn = document.getElementById("micBtn");
-      if (isRecording && recognition) {
-        recognition.stop();
-        return;
-      }
-      recognition = new SpeechRec();
-      recognition.lang = "en-ZA";
-      recognition.continuous = true;
-      recognition.interimResults = true;
+      if (isRecording && recognition) { recognition.stop(); return; }
+      recognition = new SR(); recognition.lang = "en-ZA"; recognition.continuous = true; recognition.interimResults = true;
       let finalSpoken = "";
-
-      recognition.onstart = () => {
-        isRecording = true;
-        micBtn.textContent = "Stop Recording";
-        micBtn.style.background = "#f59e0b";
-        document.getElementById("voiceTranscript").textContent = "Listening... speak clearly now...";
-        document.getElementById("voiceFeedback").textContent = "";
-        startTimer();
-      };
-
-      recognition.onresult = (event) => {
+      recognition.onstart = () => { isRecording = true; micBtn.textContent = "Stop Recording"; micBtn.style.background = "#f59e0b"; document.getElementById("voiceTranscript").textContent = "Listening..."; startTimer(); };
+      recognition.onresult = (e) => {
         let interim = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) finalSpoken += event.results[i][0].transcript + " ";
-          else interim += event.results[i][0].transcript;
-        }
+        for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) finalSpoken += e.results[i][0].transcript + " "; else interim += e.results[i][0].transcript; }
         document.getElementById("voiceTranscript").textContent = (finalSpoken + interim).trim();
       };
-
       recognition.onend = () => {
-        isRecording = false;
-        micBtn.textContent = "2. Record My Voice Answer";
-        micBtn.style.background = "#dc2626";
-        resetTimer();
+        isRecording = false; micBtn.textContent = "2. Record Voice Answer"; micBtn.style.background = "#dc2626"; resetTimer();
         const words = document.getElementById("voiceTranscript").textContent.trim().split(/\s+/).filter(Boolean).length;
-        const feedback = words >= 20
-          ? `Great length (${words} words)! Clear, confident pacing.`
-          : `Recorded ${words} words. Tip: Aim for 25–55 words (about 30 seconds) for a strong JOBJACK video.`;
-        document.getElementById("voiceFeedback").textContent = "AI Feedback: " + feedback;
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(feedback));
+        const fb = words >= 20 ? `Great length (${words} words)! Clear, confident pacing.` : `Recorded ${words} words. Aim for 25-55 words (~30 seconds).`;
+        document.getElementById("voiceFeedback").textContent = "AI Feedback: " + fb;
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(fb));
       };
-
       recognition.start();
     }
-
     function startTimer() {
-      clearInterval(timerInterval);
-      let timeLeft = 45;
-      document.getElementById("timerDisplay").textContent = timeLeft;
-      timerInterval = setInterval(() => {
-        timeLeft--;
-        document.getElementById("timerDisplay").textContent = timeLeft;
-        if (timeLeft <= 0) {
-          clearInterval(timerInterval);
-          document.getElementById("timerDisplay").textContent = "Done!";
-        }
-      }, 1000);
+      clearInterval(timerInterval); let t = 45; document.getElementById("timerDisplay").textContent = t;
+      timerInterval = setInterval(() => { t--; document.getElementById("timerDisplay").textContent = t; if (t <= 0) { clearInterval(timerInterval); document.getElementById("timerDisplay").textContent = "Done!"; } }, 1000);
     }
-
-    function resetTimer() {
-      clearInterval(timerInterval);
-      const td = document.getElementById("timerDisplay");
-      if (td) td.textContent = "45";
-    }
-
-    function copyBio() {
-      navigator.clipboard.writeText(document.getElementById("bioText").textContent);
-      const btn = document.getElementById("copyBtn");
-      btn.textContent = "Copied!";
-      setTimeout(() => (btn.textContent = "Copy Bio"), 2000);
-    }
-
-    function copyOneScript(idx) {
-      navigator.clipboard.writeText(document.getElementById(`vScript-${idx}`).textContent);
-      const b = document.getElementById(`copySBtn-${idx}`);
-      b.textContent = "Copied!";
-      setTimeout(() => (b.textContent = "Copy"), 2000);
-    }
-
+    function resetTimer() { clearInterval(timerInterval); document.getElementById("timerDisplay").textContent = "45"; }
+    function copyBio() { navigator.clipboard.writeText(document.getElementById("bioText").textContent); const b = document.getElementById("copyBtn"); b.textContent = "Copied!"; setTimeout(() => (b.textContent = "Copy Bio"), 2000); }
+    function copyOneScript(i) { navigator.clipboard.writeText(document.getElementById(`vScript-${i}`).textContent); const b = document.getElementById(`copySBtn-${i}`); b.textContent = "Copied!"; setTimeout(() => (b.textContent = "Copy"), 2000); }
     function getFullText() {
       const bio = document.getElementById("bioText").textContent;
-      const script = currentVideoScripts.map(s => `${s.question}\n${s.answer}`).join("\n\n");
-      const wh = Array.from(document.querySelectorAll("#workHistoryList li")).map(li => li.textContent).join("\n");
-      const tips = Array.from(document.querySelectorAll("#interviewTipsList li")).map(li => "- " + li.textContent).join("\n");
-      return `JOBJACK BIO (250 CHARS):\n${bio}\n\nVIDEO INTERVIEW SCRIPTS:\n${script}\n\nWORK HISTORY:\n${wh}\n\nVIDEO TIPS:\n${tips}`;
+      const sc = currentVideoScripts.map(s => `${s.question}\n${s.answer}`).join("\n\n");
+      const wh = Array.from(document.querySelectorAll("#workHistoryList li")).map(l => l.textContent).join("\n");
+      return `JOBJACK BIO:\n${bio}\n\nVIDEO SCRIPTS:\n${sc}\n\nWORK HISTORY:\n${wh}`;
     }
-
-    function copyAllProfile() {
-      navigator.clipboard.writeText(getFullText());
-      alert("Full JOBJACK Bio, Scripts, and Work History copied!");
-    }
-
-    function downloadTxt() {
-      const blob = new Blob([getFullText()], { type: "text/plain;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "JOBJACK_Profile_Pack.txt";
-      a.click();
-    }
-
+    function copyAllProfile() { navigator.clipboard.writeText(getFullText()); alert("Full profile & scripts copied!"); }
+    function downloadTxt() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([getFullText()], { type: "text/plain" })); a.download = "JOBJACK_Pack.txt"; a.click(); }
     async function handleUnlockClick() {
-      const statusEl = document.getElementById("paymentStatus");
-      statusEl.classList.add("hidden");
-      if (IS_DEMO_MODE || !PAYSTACK_PUBLIC_KEY) {
-        await verifyAndUnlock("DEMO_" + Date.now());
-        return;
+      const statusEl = document.getElementById("paymentStatus"); statusEl.classList.add("hidden");
+      if (IS_DEMO_MODE || !PAYSTACK_PUBLIC_KEY) { await verifyAndUnlock("DEMO_" + Date.now()); return; }
+      if (typeof PaystackPop === "undefined") { statusEl.textContent = "Paystack loading—wait 2s and click again."; statusEl.classList.remove("hidden"); return; }
+      const email = document.getElementById("userEmail").value.trim() || "customer@jobjackhelper.co.za";
+      PaystackPop.setup({
+        key: PAYSTACK_PUBLIC_KEY, email: email, amount: 2000, currency: "ZAR",
+        ref: "JJH_" + Math.floor((Math.random() * 1000000000) + 1),
+        callback: (r) => verifyAndUnlock(r.reference),
+        onClose: () => { statusEl.textContent = "Payment cancelled."; statusEl.classList.remove("hidden"); }
+      }).openIframe();
+    }
+    async function verifyAndUnlock(reference) {
+      const btn = document.getElementById("unlockBtn"); btn.disabled = true; btn.textContent = "Verifying...";
+      try {
+        const res = await fetch("/api/verify-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference }) });
+        const data = await res.json();
+        if (res.ok && data.status === "verified") {
+          isUnlocked = true; document.getElementById("paywallOverlay").classList.add("hidden"); document.getElementById("protectedContent").classList.remove("locked-blur");
+        } else { throw new Error(data.detail || "Verification failed"); }
+      } catch (err) {
+        const s = document.getElementById("paymentStatus"); s.textContent = err.message; s.classList.remove("hidden");
+        btn.disabled = false; btn.textContent = "Unlock Full Profile & Quiz — R20";
       }
-      if (typeof PaystackPop === "undefined") {
-        statusEl.textContent = "Paystack checkout is loading—please wait 2 seconds and click again.";
-        statusEl.classList.remove("hidden");
-        return;
-      }
-
-
+    }
+    function gradeQuiz() {
+      if (!isUnlocked) return;
+      let score = 0;
+      currentQuizData.forEach((q, idx) => {
+        const sel = document.querySelector(`input[name="q_${idx}"]:checked`);
+        const exp = document.getElementById(`q-exp-${idx}`); exp.classList.remove("hidden");
+        if (sel && parseInt(sel.value, 10) === q.answer_index) { score++; exp.style.background = "#d1fae5"; exp.textContent = "Correct! " + q.explanation; }
+        else { exp.style.background = "#fee2e2"; exp.textContent = `Incorrect. Correct: "${q.options[q.answer_index]}". ${q.explanation}`; }
+      });
+      const box = document.getElementById("quizScoreBox"); box.classList.remove("hidden"); box.style.background = "#d1fae5";
+      box.textContent = `You scored ${score} out of ${currentQuizData.length}!`;
+    }
+  </script>
+</body>
+</html>
