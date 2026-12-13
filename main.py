@@ -138,7 +138,7 @@ async def home(request: Request):
 
 @app.post("/api/generate")
 async def generate_profile(payload: ProfileRequest):
-    if not gemini_client:
+    if not GEMINI_API_KEY:
         return JSONResponse(content={"status": "success", "mode": "demo", "data": get_demo_data(payload)})
 
     prompt = f"""
@@ -151,38 +151,30 @@ async def generate_profile(payload: ProfileRequest):
     Return ONLY valid JSON with no extra commentary using this exact schema:
     {{
       "bio": "A punchy JOBJACK bio strictly under 240 characters highlighting reliability, work ethic, and key skills.",
-      "video_scripts": [{"question": "1. Tell us about yourself.", "answer": "35-second spoken answer"}, {"question": "2. Why should we hire you, and how do you handle pressure?", "answer": "35-second spoken answer"}, {"question": "3. Are you ready for shifts and do you have reliable transport?", "answer": "35-second spoken answer"}],
+      "video_scripts": [
+        {{"question": "1. Tell us about yourself.", "answer": "35-second spoken answer"}},
+        {{"question": "2. Why should we hire you, and how do you handle pressure?", "answer": "35-second spoken answer"}},
+        {{"question": "3. Are you ready for shifts and do you have reliable transport?", "answer": "35-second spoken answer"}}
+      ],
       "work_history": ["Bullet 1", "Bullet 2"],
       "interview_tips": ["Tip 1 for JOBJACK video interview", "Tip 2", "Tip 3"],
       "quiz": [
-        {{
-          "question": "Realistic situational assessment question for {payload.target_role}",
-          "options": ["Option A", "Option B", "Option C"],
-          "answer_index": 1,
-          "explanation": "Why this option is right"
-        }},
-        {{
-          "question": "Second situational question",
-          "options": ["Option A", "Option B", "Option C"],
-          "answer_index": 0,
-          "explanation": "Why this option is right"
-        }},
-        {{
-          "question": "Third situational question",
-          "options": ["Option A", "Option B", "Option C"],
-          "answer_index": 2,
-          "explanation": "Why this option is right"
-        }}
+        {{"question": "Question 1 for {payload.target_role}", "options": ["Option A", "Option B", "Option C"], "answer_index": 1, "explanation": "Why this is right"}},
+        {{"question": "Question 2", "options": ["Option A", "Option B", "Option C"], "answer_index": 0, "explanation": "Why this is right"}},
+        {{"question": "Question 3", "options": ["Option A", "Option B", "Option C"], "answer_index": 2, "explanation": "Why this is right"}},
+        {{"question": "Question 4", "options": ["Option A", "Option B", "Option C"], "answer_index": 1, "explanation": "Why this is right"}},
+        {{"question": "Question 5", "options": ["Option A", "Option B", "Option C"], "answer_index": 0, "explanation": "Why this is right"}}
       ]
     }}
     """
 
     try:
-        response = gemini_client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=prompt,
-        )
-        cleaned = clean_json_text(response.text)
+        gemini_url = "https://generativelanguage." + f"https://googleapis.com{GEMINI_API_KEY}"
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            res = await client.post(gemini_url, json={"contents": [{"parts": [{"text": prompt}]}]})
+            res.raise_for_status()
+            raw_text = res.json()["candidates"][0]["content"]["parts"][0]["text"]
+        cleaned = clean_json_text(raw_text)
         parsed = json.loads(cleaned)
         if "bio" in parsed:
             parsed["bio"] = parsed["bio"][:250]
@@ -196,7 +188,7 @@ async def verify_payment(payload: VerifyPaymentRequest):
     if payload.reference.startswith("DEMO_") or not PAYSTACK_SECRET_KEY:
         return JSONResponse(content={"status": "verified", "message": "Demo payment verified"})
 
-    url = f"https://paystack.co{payload.reference}"
+    url = "https://api." + f"paystack.co/transaction/verify/{payload.reference}"
     headers = {
         "Authorization": f"Bearer {PAYSTACK_SECRET_KEY}",
         "Content-Type": "application/json",
@@ -217,3 +209,4 @@ async def verify_payment(payload: VerifyPaymentRequest):
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Verification error: {str(e)}")
+
