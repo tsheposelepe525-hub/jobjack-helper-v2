@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JOBJACK Helper | R20 Profile & Assessment Prep</title>
   <script src="https://tailwindcss.com"></script>
+<script src="https://paystack.co"></script>
   <script src="https://paystack.co"></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; }
@@ -203,8 +203,15 @@
     }
 
     async function handleUnlockClick() {
-      const statusEl = document.getElementById("paymentStatus"); statusEl.classList.add("hidden");
+          async function handleUnlockClick() {
+      const statusEl = document.getElementById("paymentStatus");
+      statusEl.classList.add("hidden");
       if (IS_DEMO_MODE || !PAYSTACK_PUBLIC_KEY) { await verifyAndUnlock("DEMO_" + Date.now()); return; }
+      if (typeof PaystackPop === "undefined") {
+        statusEl.textContent = "Paystack is still loading or blocked by an ad-blocker. Please refresh and try again.";
+        statusEl.classList.remove("hidden");
+        return;
+      }
       const email = document.getElementById("userEmail").value.trim() || "customer@jobjackhelper.co.za";
       const handler = PaystackPop.setup({
         key: PAYSTACK_PUBLIC_KEY, email: email, amount: 2000, currency: "ZAR",
@@ -214,7 +221,6 @@
       });
       handler.openIframe();
     }
-
     async function verifyAndUnlock(reference) {
       const btn = document.getElementById("unlockBtn"); btn.disabled = true; btn.textContent = "Verifying...";
       try {
