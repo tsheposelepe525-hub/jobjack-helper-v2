@@ -27,14 +27,17 @@ if GEMINI_API_KEY:
     except Exception as e:
         print(f"Gemini initialization warning: {e}")
 
+
 class ProfileRequest(BaseModel):
     full_name: str
     target_role: str
     experience: str
     skills: str
 
+
 class VerifyPaymentRequest(BaseModel):
     reference: str
+
 
 def clean_json_text(raw_text: str) -> str:
     """Strips markdown code blocks so json.loads never crashes."""
@@ -42,8 +45,9 @@ def clean_json_text(raw_text: str) -> str:
     cleaned = re.sub(r"\s*```$", "", cleaned)
     return cleaned.strip()
 
+
 def get_demo_data(data: ProfileRequest) -> dict:
-    """Fallback realistic South African JOBJACK profile & quiz for Demo Mode."""
+    """Fallback realistic South African JOBJACK profile & quiz."""
     return {
         "bio": (
             f"Reliable and hardworking {data.target_role} with hands-on experience in {data.experience}. "
@@ -122,9 +126,11 @@ def get_demo_data(data: ProfileRequest) -> dict:
         ]
     }
 
+
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
-    demo_mode = not bool(GEMINI_API_KEY and PAYSTACK_PUBLIC_KEY)
+    # Live mode turns on as soon as PAYSTACK_PUBLIC_KEY is set on Render
+    demo_mode = not bool(PAYSTACK_PUBLIC_KEY)
     return templates.TemplateResponse(
         request=request,
         name="index.html",
@@ -136,10 +142,11 @@ async def home(request: Request):
         },
     )
 
+
 @app.post("/api/generate")
 async def generate_profile(payload: ProfileRequest):
     if not gemini_client:
-        return JSONResponse(content={"status": "success", "mode": "demo", "data": get_demo_data(payload)})
+        return JSONResponse(content={"status": "success", "mode": "template", "data": get_demo_data(payload)})
 
     prompt = f"""
     You are an expert South African recruiter helping a job seeker build a winning JOBJACK profile.
@@ -151,7 +158,11 @@ async def generate_profile(payload: ProfileRequest):
     Return ONLY valid JSON with no extra commentary using this exact schema:
     {{
       "bio": "A punchy JOBJACK bio strictly under 240 characters highlighting reliability, work ethic, and key skills.",
-      "video_scripts": [{"question": "1. Tell us about yourself.", "answer": "35-second spoken answer"}, {"question": "2. Why should we hire you, and how do you handle pressure?", "answer": "35-second spoken answer"}, {"question": "3. Are you ready for shifts and do you have reliable transport?", "answer": "35-second spoken answer"}],
+      "video_scripts": [
+        {{"question": "1. Tell us about yourself.", "answer": "35-second spoken answer"}},
+        {{"question": "2. Why should we hire you, and how do you handle pressure?", "answer": "35-second spoken answer"}},
+        {{"question": "3. Are you ready for shifts and do you have reliable transport?", "answer": "35-second spoken answer"}}
+      ],
       "work_history": ["Bullet 1", "Bullet 2"],
       "interview_tips": ["Tip 1 for JOBJACK video interview", "Tip 2", "Tip 3"],
       "quiz": [
@@ -172,6 +183,18 @@ async def generate_profile(payload: ProfileRequest):
           "options": ["Option A", "Option B", "Option C"],
           "answer_index": 2,
           "explanation": "Why this option is right"
+        }},
+        {{
+          "question": "Fourth situational question",
+          "options": ["Option A", "Option B", "Option C"],
+          "answer_index": 1,
+          "explanation": "Why this option is right"
+        }},
+        {{
+          "question": "Fifth numeracy or reliability question",
+          "options": ["Option A", "Option B", "Option C"],
+          "answer_index": 0,
+          "explanation": "Why this option is right"
         }}
       ]
     }}
@@ -182,19 +205,19 @@ async def generate_profile(payload: ProfileRequest):
             model="gemini-2.5-flash",
             contents=prompt,
         )
-        cleaned = clean_json_text(response.text)
-        parsed = json.loads(cleaned)
-        if "bio" in parsed:
-            parsed["bio"] = parsed["bio"][:250]
-        return JSONResponse(content={"status": "success", "mode": "live", "data": parsed})
+        parsed = json.loads(clean_json_text(response.text))
+        return JSONResponse(content={"status": "success", "mode": "ai", "data": parsed})
     except Exception as e:
         print(f"Gemini generation fallback triggered: {e}")
         return JSONResponse(content={"status": "success", "mode": "fallback", "data": get_demo_data(payload)})
 
+
 @app.post("/api/verify-payment")
 async def verify_payment(payload: VerifyPaymentRequest):
-    if payload.reference.startswith("DEMO_") or not PAYSTACK_SECRET_KEY:
-        return JSONResponse(content={"status": "verified", "message": "Demo payment verified"})
+    if not PAYSTACK_SECRET_KEY:
+        if payload.reference.startswith("DEMO_"):
+            return JSONResponse(content={"status": "verified", "message": "Demo payment verified."})
+        raise HTTPException(status_code=400, detail="Paystack secret key not configured on server.")
 
     url = f"https://paystack.co{payload.reference}"
     headers = {
@@ -203,17 +226,3 @@ async def verify_payment(payload: VerifyPaymentRequest):
     }
 
     try:
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            res = await client.get(url, headers=headers)
-            if res.status_code != 200:
-                raise HTTPException(status_code=400, detail="Paystack verification failed")
-            body = res.json()
-            if body.get("status") is True and body.get("data", {}).get("status") == "success":
-                amount_paid = body.get("data", {}).get("amount", 0)
-                if amount_paid >= 2000:
-                    return JSONResponse(content={"status": "verified", "message": "R20 payment confirmed"})
-            raise HTTPException(status_code=400, detail="Payment incomplete or amount mismatch")
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Verification error: {str(e)}")
