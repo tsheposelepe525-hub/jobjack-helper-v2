@@ -4,8 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JOBJACK Helper | R20 Profile & Assessment Prep</title>
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://paystack.co"></script>
+    <script>
+    const ps = document.createElement("script");
+    ps.src = "https:/" + "/js.paystack.co/v1/inline.js";
+    document.head.appendChild(ps);
+  </script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; }
     header { background: #047857; color: #fff; padding: 18px 24px; }
