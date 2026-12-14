@@ -129,7 +129,6 @@ def get_demo_data(data: ProfileRequest) -> dict:
 
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
-    # Live mode turns on as soon as PAYSTACK_PUBLIC_KEY is set on Render
     demo_mode = not bool(PAYSTACK_PUBLIC_KEY)
     return templates.TemplateResponse(
         request=request,
@@ -219,10 +218,12 @@ async def verify_payment(payload: VerifyPaymentRequest):
             return JSONResponse(content={"status": "verified", "message": "Demo payment verified."})
         raise HTTPException(status_code=400, detail="Paystack secret key not configured on server.")
 
-    url = f"https://paystack.co{payload.reference}"
+    verify_base = "https://paystack.co"
+    url = verify_base + payload.reference
     headers = {
         "Authorization": f"Bearer {PAYSTACK_SECRET_KEY}",
         "Content-Type": "application/json",
     }
 
     try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
