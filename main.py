@@ -217,9 +217,14 @@ async def verify_payment(payload: VerifyPaymentRequest):
         if payload.reference.startswith("DEMO_"):
             return JSONResponse(content={"status": "verified", "message": "Demo payment verified."})
         raise HTTPException(status_code=400, detail="Paystack secret key not configured on server.")
+@app.post("/api/verify-payment")
+async def verify_payment(payload: VerifyPaymentRequest):
+    if not PAYSTACK_SECRET_KEY:
+        if payload.reference.startswith("DEMO_"):
+            return JSONResponse(content={"status": "verified", "message": "Demo payment verified."})
+        raise HTTPException(status_code=400, detail="Paystack secret key not configured on server.")
 
-    verify_base = "https://paystack.co"
-    url = verify_base + payload.reference
+    verify_url = "https://paystack.co" + payload.reference
     headers = {
         "Authorization": f"Bearer {PAYSTACK_SECRET_KEY}",
         "Content-Type": "application/json",
@@ -227,3 +232,16 @@ async def verify_payment(payload: VerifyPaymentRequest):
 
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:
+            res = await client.get(verify_url, headers=headers)
+            result = res.json()
+
+        if res.status_code == 200 and result.get("status") is True:
+            tx_data = result.get("data", {})
+            if tx_data.get("status") == "success" and tx_data.get("amount", 0) >= 2000:
+                return JSONResponse(content={"status": "verified", "message": "Payment verified successfully."})
+
+        raise HTTPException(status_code=400, detail="Payment verification failed or incomplete.")
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error verifying payment with Paystack: {str(e)}")
