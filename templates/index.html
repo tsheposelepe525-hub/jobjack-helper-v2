@@ -63,7 +63,7 @@
         <span style="background:#d1fae5; color:#065f46; font-size:12px; font-weight:700; padding:4px 10px; border-radius:99px;">ONE-TIME UNLOCK</span>
         <h3 style="margin:10px 0 6px 0;">Unlock Full Profile & Assessment Prep</h3>
         <p style="font-size:14px; color:#475569; margin-bottom:16px;">Get your 3 video interview scripts, Voice AI mock interviewer, work history bullets, and graded assessment.</p>
-        <button type="button" id="unlockBtn" onclick="handleUnlockClick()">Unlock Full Profile & Quiz — R20</button>
+        <button type="button" id="unlockBtn" onclick="handleUnlockClick()">Unlock Full Profile & Quiz ΓÇö R20</button>
         <p id="paymentStatus" class="hidden" style="color:#dc2626; font-size:13px; margin-top:10px;"></p>
       </div>
 
@@ -232,7 +232,7 @@
     async function handleUnlockClick() {
       const statusEl = document.getElementById("paymentStatus"); statusEl.classList.add("hidden");
       if (IS_DEMO_MODE || !PAYSTACK_PUBLIC_KEY) { await verifyAndUnlock("DEMO_" + Date.now()); return; }
-      if (typeof PaystackPop === "undefined") { statusEl.textContent = "Paystack loading—wait 2s and click again."; statusEl.classList.remove("hidden"); return; }
+      if (typeof PaystackPop === "undefined") { statusEl.textContent = "Paystack loadingΓÇöwait 2s and click again."; statusEl.classList.remove("hidden"); return; }
       const email = document.getElementById("userEmail").value.trim() || "customer@jobjackhelper.co.za";
       PaystackPop.setup({
         key: PAYSTACK_PUBLIC_KEY, email: email, amount: 2000, currency: "ZAR",
@@ -251,7 +251,7 @@
         } else { throw new Error(data.detail || "Verification failed"); }
       } catch (err) {
         const s = document.getElementById("paymentStatus"); s.textContent = err.message; s.classList.remove("hidden");
-        btn.disabled = false; btn.textContent = "Unlock Full Profile & Quiz — R20";
+        btn.disabled = false; btn.textContent = "Unlock Full Profile & Quiz ΓÇö R20";
       }
     }
     function gradeQuiz() {
