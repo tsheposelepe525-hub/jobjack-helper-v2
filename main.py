@@ -224,7 +224,7 @@ async def verify_payment(payload: VerifyPaymentRequest):
             return JSONResponse(content={"status": "verified", "message": "Demo payment verified."})
         raise HTTPException(status_code=400, detail="Paystack secret key not configured on server.")
 
-    verify_url = "https://paystack.co" + payload.reference
+    verify_url = f"https://paystack.co{payload.reference}"
     headers = {
         "Authorization": f"Bearer {PAYSTACK_SECRET_KEY}",
         "Content-Type": "application/json",
